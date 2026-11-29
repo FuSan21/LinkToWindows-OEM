@@ -10,8 +10,10 @@ allow ltw_virtual_keyboard permission_service:service_manager find;
 binder_call(ltw_virtual_keyboard, system_server)
 
 # deviceintegrationservice (a priv-app) attaches/sends keys; the daemon links to its death.
-binder_call(priv_app, ltw_virtual_keyboard)
-binder_call(ltw_virtual_keyboard, priv_app)
+# priv_app_all: Android 17+ runs priv-apps in per-targetSdk domains (priv_app, priv_app_36, ...),
+# all of which carry this attribute.
+binder_call(priv_app_all, ltw_virtual_keyboard)
+binder_call(ltw_virtual_keyboard, priv_app_all)
 
 # uinput keyboard
 allow ltw_virtual_keyboard uhid_device:chr_file rw_file_perms;
