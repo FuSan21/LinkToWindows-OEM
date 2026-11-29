@@ -1,5 +1,16 @@
 # Changelog
 
+## v1.1.1
+
+- Fix (root module, KernelSU): deviceintegrationservice and the broker crashed on every start
+  ("Unable to open ... DeviceIntegrationService.apk: No such file or directory"). KernelSU's default
+  App Profile for non-root apps has *Umount modules* on, and Zygisk Next applies it, so both apps lost
+  this module's files. The module now gives both a non-root profile with *Umount modules* off at every
+  boot. Profiles that grant root are left alone.
+- ROM: builds on LineageOS 24 trees that need it. The Microsoft APKs are installed byte-for-byte
+  (`preprocessed: true`), `android.view.Surface`'s AIDL is found in `frameworks/native`, and the
+  virtual keyboard daemon builds where `LOG_TAG`/`ALOG*` are already defined.
+
 ## v1.1.0
 
 Bluetooth side channel, used by Link to Windows for **Instant hotspot** and **Bluetooth wake**.

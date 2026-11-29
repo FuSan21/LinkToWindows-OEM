@@ -46,8 +46,29 @@ enable_ltwemu() {
         && log -t ltw_module "LtwEmu enabled in Vector; reboot once more"
 }
 
+# KernelSU: the default App Profile for non-root apps has "Umount modules" on, and Zygisk Next
+# enforces it when the app starts. DIS and the broker live in this module's system overlay (APKs,
+# com.microsoft.device-private.jar), so with it on they cannot open their own APK and crash in
+# bindApplication ("Unable to open ... No such file or directory"). Give both a non-root profile that
+# keeps module mounts. Profiles that grant root or already keep mounts are left alone.
+keep_module_mounts() {
+    command -v ksud >/dev/null 2>&1 || return 0
+    for pkg in "$DIS" com.microsoftsdk.crossdeviceservicebroker; do
+        profile=$(ksud profile get "$pkg" 2>/dev/null | tr -d ' \n') || continue
+        uid=$(echo "$profile" | sed -n 's/.*"uid":\([0-9]*\).*/\1/p')
+        [ -n "$uid" ] || continue
+        echo "$profile" | grep -q '"allow_su":false' || continue
+        echo "$profile" | grep -q '"umount_modules":true' || continue
+        printf '{"key":"%s","uid":%s,"stored":true,"allow_su":false,"non_root":{"use_default":false,"umount_modules":false}}' \
+            "$pkg" "$uid" | ksud profile set - \
+            && log -t ltw_module "$pkg: KernelSU umount_modules off (keeps this module's files visible)"
+    done
+}
+
 (
+  keep_module_mounts
   until [ "$(getprop sys.boot_completed)" = "1" ]; do sleep 2; done
+  keep_module_mounts
   dis_domain_rule
   enable_ltwemu
   # vendor.virtual_keyboard (emulates OnePlus /system/bin/virtual_keyboard, which init starts on
