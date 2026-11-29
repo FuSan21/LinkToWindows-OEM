@@ -45,10 +45,19 @@
 #include <utils/String16.h>
 #endif
 
+// The platform build gets LOG_TAG/ALOG* from <log/log.h> (via the binder headers); the NDK build
+// (root module) does not. ALOG* read LOG_TAG when expanded, so redefining the tag is enough there.
+#undef LOG_TAG
 #define LOG_TAG "ltw_virtual_keyboard"
+#ifndef ALOGI
 #define ALOGI(...) __android_log_print(ANDROID_LOG_INFO, LOG_TAG, __VA_ARGS__)
+#endif
+#ifndef ALOGW
 #define ALOGW(...) __android_log_print(ANDROID_LOG_WARN, LOG_TAG, __VA_ARGS__)
+#endif
+#ifndef ALOGE
 #define ALOGE(...) __android_log_print(ANDROID_LOG_ERROR, LOG_TAG, __VA_ARGS__)
+#endif
 
 namespace {
 

@@ -4,6 +4,8 @@ android_app_import {
     name: "DeviceIntegrationService",
     apk: "DeviceIntegrationService.apk",
     presigned: true,
+    // Install the APK byte-for-byte (no zipalign/compression changes that would break Microsoft's v2+ signature).
+    preprocessed: true,
     privileged: true,
     system_ext_specific: true,
     dex_preopt: {

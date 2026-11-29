@@ -7,6 +7,10 @@ java_library {
         "java/**/*.java",
         ":ltw-crossdevice-aidl",
     ],
+    // android.view.Surface's AIDL declaration lives in frameworks/native on Android 17.
+    aidl: {
+        include_dirs: ["frameworks/native/aidl/gui"],
+    },
     // Compiled against the full platform (needs ServiceManager, which is @UnsupportedAppUsage and
     // therefore callable from app-domain code at runtime).
     platform_apis: true,
