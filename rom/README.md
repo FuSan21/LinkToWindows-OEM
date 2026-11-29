@@ -49,13 +49,17 @@ feature:
 - Microsoft's APKs are never re-signed. deviceintegrationservice gets its privileges from being a priv-app
   and the allowlist.
 
-## Unverified on a real ROM build
+## Verified on a real ROM build
+
+Tested on DerpFest 17 (LineageOS 24 based, Android 17) on the Xiaomi Pad 5 (nabu), with
+deviceintegrationservice 2.25044 and Link to Windows 1.26111:
 
 - The broker gets `deviceintegration.permission.ACCESS_DEVICE_INTEGRATION` (knownSigner|signature, defined by
-  deviceintegrationservice) through its platform signature. The consent screen needs it. The root module
-  grants it explicitly.
-- Virtual keyboard sepolicy: whether `priv_app` must be `priv_app_36` (Android 17 runs priv-apps in per-SDK
-  domains).
+  deviceintegrationservice) through its platform signature, together with `MANAGE_MEDIA_PROJECTION`,
+  `READ_CLIPBOARD_IN_BACKGROUND` and `MONITOR_INPUT`. The root module grants the first one explicitly.
+- Virtual keyboard sepolicy: Android 17 runs deviceintegrationservice (targetSdk 36) as `priv_app_36`, so
+  the daemon's binder rules use the `priv_app_all` attribute, which every `priv_app_<n>` domain carries.
+  With only `priv_app` the attach is denied and deviceintegrationservice crashes (`DeadObjectException`).
 - The privapp allowlist is exact for deviceintegrationservice 2.24112 / 2.25044. A newer version that
   requests a new privileged permission will stop the boot until you add it.
 

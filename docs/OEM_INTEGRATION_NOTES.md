@@ -481,7 +481,11 @@ fresh lookup (or re-pairing).
 - The generated transaction codes **match OnePlus 1:1** for all 6 cross-device interfaces (51 methods; only code 19 is extra) and for broker codes 1–7.
 - `CrossDeviceManager`, `CrossDeviceServiceBroker` and `CrossDeviceService` compile under `javac --release 21 -Xlint:all -Werror` against `android-37.2/android.jar`, with stubs for hidden APIs.
 - `oem/patches/frameworks_base/0001-*.patch` applies with `git am` onto the lineage-24.0 copies of the 4 touched files.
-- **Not yet done:** a full `brunch lynx`, boot, or LTW pairing. Soong may still flag things javac cannot catch (Android.bp visibility, sepolicy neverallows, errorprone).
+- **Since done (2026-11-30):** full ROM builds of LineageOS 24 for whyred and DerpFest 17 for nabu
+  (Xiaomi Pad 5). The nabu build boots and Link to Windows works on it: pairing, phone screen, the
+  broker's permissions through its platform signature. Fixed on the way: the build fixes listed under
+  v1.1.1 in the CHANGELOG, and the virtual keyboard sepolicy for Android 17's per-SDK priv-app domains
+  (`priv_app_all`).
 
 ### 9c. Next
 1. Build and boot it. Run the checks in `oem/README.md`, then try phone-screen mirroring from Windows.
@@ -510,8 +514,8 @@ a projection for Link to Windows. Link to Windows then streams `YourPhoneCompani
 | 1 | **Link to Windows preinstalled as a priv-app** | OnePlus ships `/my_stock/priv-app/LinktoWindows/LinktoWindows.apk` (§7b was wrong: `my_stock` holds it). Android 17 `MediaProjectionManagerService.start()` demands a `mediaProjection`-type FGS unless the owner `isPrivilegedApp()`; Link to Windows' FGS is `connectedDevice`, so a Play-only install loses the projection right after "Start the token instance". Play updates keep `PRIVILEGED` (`UPDATED_SYSTEM_APP`). Allowlist mirrors OnePlus `privapp_permission_ltw.xml` (deny the 3 audio-capture permissions) + 3 newer ones. |
 | 2 | **Hidden-API exemption for deviceintegrationservice** | OnePlus `/system_ext/etc/sysconfig/hidden-api-whitelist-ext.xml` "Add for MS-LTW". This replaces the global `hidden_api_policy=1` hack. |
 | 3 | **Window types 2098/2099** allowed for `MANAGE_CROSS_DEVICE` callers (patch 0002) | deviceintegrationservice's black screen (`TYPE_SYSTEM_BLACKSCREEN_OVERLAY` = 2099 in OnePlus `framework.jar`) crashed it with `BadTokenException`. OnePlus: `PhoneWindowManagerExtImpl.overrideCheckAddPermission` + `BlackScreenWindowManager`. |
-| 4 | **Broker holds `ACCESS_DEVICE_INTEGRATION`** | Guards deviceintegrationservice's `MediaProjectionPermissionActivity`, which it launches via `broker.launch()`. That permission is `knownSigner\|signature` (knownCerts = Link to Windows' cert). On the Lineage build the broker's platform signature is *assumed* to cover it (OnePlus' broker requests it); **unverified, check on first boot.** |
-| 5 | SELinux domain `priv_app_36` | Emulation only; Lineage's `app_api_service` type covers all app domains. |
+| 4 | **Broker holds `ACCESS_DEVICE_INTEGRATION`** | Guards deviceintegrationservice's `MediaProjectionPermissionActivity`, which it launches via `broker.launch()`. That permission is `knownSigner\|signature` (knownCerts = Link to Windows' cert). On the ROM build the broker's platform signature covers it (OnePlus' broker requests it); **verified on DerpFest 17 (nabu): `granted=true`.** |
+| 5 | SELinux domain `priv_app_36` | Android 17 runs deviceintegrationservice (targetSdk 36) as `priv_app_36`. Service lookups: Lineage's `app_api_service` type covers all app domains. Binder calls to the ROM's `ltw_virtual_keyboard` daemon need the `priv_app_all` attribute (with only `priv_app` the attach is denied and deviceintegrationservice crashes; fixed, verified on nabu). |
 | 7 | **`vendor.virtual_keyboard`** (DONE, validated) | OnePlus native uinput daemon `/system/bin/virtual_keyboard`. Interface `com.microsoftsdk.IVirtualKeyboardService`: `attach(token, name)`, `detach(token)`, `sendKey(token, down?1:0, scanCode)`, one client. Re-implemented as `oem/vendor/ltw/virtual_keyboard` (one C++ source: Soong `cc_binary` + init rc + own sepolicy domain on Lineage; NDK build + KernelSU `service.sh` in the emulation). On device: typing from the PC works and the soft keyboard stays hidden (Android classes it `KEYBOARD\|ALPHAKEY`). |
 | 6 | Consent flow is two-phase | `requestRemoteAccessPermission(showPrompt=true)` shows the consent UI (returns an empty Intent), then `(false)` → `grantMediaProjection` → broker `getMediaProjectionIntent(LinkToWindowsUid, pkg)`. Both phases are native; no hook needed. |
 

@@ -57,8 +57,8 @@ public class LtwEmulationModule extends XposedModule {
             "android.permission.READ_CLIPBOARD_IN_BACKGROUND",
             // Defined by deviceintegrationservice (knownSigner|signature, knownCerts = appmanager's
             // cert). Guards MediaProjectionPermissionActivity, which DIS asks the broker to launch.
-            // OnePlus' broker requests it; assumed granted there via its platform signature
-            // (UNVERIFIED — see docs §9).
+            // OnePlus' broker requests it; the ROM build's platform-signed broker gets it through
+            // its signature (verified on DerpFest 17, nabu).
             "deviceintegration.permission.ACCESS_DEVICE_INTEGRATION",
             // signature|recents. Makes deviceintegrationservice use the broker's black screen
             // (V2) and lets the broker's gesture monitor keep phone touches from the apps below.

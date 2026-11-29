@@ -249,9 +249,9 @@ adb shell dumpsys package com.microsoftsdk.crossdeviceservicebroker | grep -E "M
 adb logcat -s CrossDeviceService CrossDeviceServiceBroker LtwBlackScreen
 ```
 
-Things to look at on the first boot of a real ROM build (unverified assumptions):
-the broker gets `deviceintegration.permission.ACCESS_DEVICE_INTEGRATION` through its platform signature (the
-consent screen needs it); the virtual-keyboard sepolicy (`priv_app` vs. Android 17's `priv_app_<sdk>`).
+Tested on a real ROM build: DerpFest 17 (LineageOS 24 based) on the Xiaomi Pad 5 (nabu). The broker gets
+`deviceintegration.permission.ACCESS_DEVICE_INTEGRATION` through its platform signature (the consent screen
+needs it), and the virtual-keyboard sepolicy covers Android 17's per-SDK priv-app domains (`priv_app_all`).
 
 Other Android 17 ROMs: `rom/` is plain Soong/Make plus `frameworks/base` patches, so it should port with
 little effort. The patches touch `SystemServer`, `PhoneWindowManager`, `WindowState`, `DisplayPolicy`,
