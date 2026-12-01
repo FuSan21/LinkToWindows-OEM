@@ -15,11 +15,12 @@ There are two ways to use it. Both build from the **same Java/AIDL/C++ sources**
 | For | Rooted **stock** Android 17 | People who build their own ROM (LineageOS 24 / Android 17) |
 | How | One KernelSU/Magisk module (includes the LSPosed/Vector part) | `vendor/ltw` drop-in + `frameworks/base` patches, platform-signed |
 | Install | Download the release, flash | `repo sync` one extra project, apply patches, build |
-| Status | ✅ **Validated** on a Pixel 7a (lynx), stock Android 17 | ⚠️ Patches apply cleanly to `lineage-24.0`; **not yet built/booted** |
+| Status | ✅ **Validated** on a Pixel 7a (lynx), stock Android 17 | ✅ **Validated** on a Xiaomi Pad 5 (nabu), DerpFest 17 (LineageOS 24 based); also builds for LineageOS 24 (whyred) |
 
 ## Features
 
-All of these were validated on a stock Android 17 Pixel 7a through the root module:
+All of these were validated on a stock Android 17 Pixel 7a through the root module, and on the ROM build
+(Xiaomi Pad 5, DerpFest 17):
 
 | Feature | Notes |
 |---|---|
@@ -174,9 +175,9 @@ What each piece does is described in [`module/README.md`](module/README.md).
 The ROM path is what a phone maker would ship: `cross_device_service` inside system_server, a platform-signed
 broker, Microsoft's apps as privileged system apps. No root, no Xposed.
 
-> ⚠️ The patches apply cleanly to LineageOS `lineage-24.0` (`frameworks/base` @ `d0a4045e`) and the code
-> compiles against the Android 17 SDK, but **no full ROM has been built and booted yet**. The same code
-> runs on device through the root module. Please report build results.
+> ✅ Built, booted and working on a Xiaomi Pad 5 (nabu) with DerpFest 17, a LineageOS 24 based ROM; it
+> also builds for LineageOS 24 on whyred. The patches apply to LineageOS `lineage-24.0`
+> (`frameworks/base` @ `d0a4045e`) and to ROMs based on it. Build results on other devices are welcome.
 
 ### Requirements
 
